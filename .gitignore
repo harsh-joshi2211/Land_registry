@@ -1,0 +1,12 @@
+node_modules/
+cache/
+artifacts/
+.env
+uploads/
+dist/
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+python-service/keys/signing_key.pem
+python-service/keys/signing_key_pub.pem

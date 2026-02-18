@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Government-style defaults */
+body {
+  @apply bg-gov-bg text-gov-text;
+}
+
+/* Focus outline for accessibility */
+*:focus-visible {
+  @apply outline-2 outline-offset-2 outline-navy;
+}
+
+/* Button base */
+.btn-primary {
+  @apply bg-navy text-white px-6 py-2.5 rounded font-semibold 
+         hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-navy 
+         transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply bg-white text-navy border-2 border-navy px-6 py-2.5 rounded font-semibold 
+         hover:bg-navy-50 transition-colors;
+}
+
+.btn-danger {
+  @apply bg-red-700 text-white px-6 py-2.5 rounded font-semibold 
+         hover:bg-red-800 transition-colors;
+}
+
+/* Card */
+.card {
+  @apply bg-gov-card border border-gov-border rounded-lg p-6 shadow-sm;
+}
+
+/* Form input */
+.input {
+  @apply w-full px-4 py-2.5 border border-gov-border rounded 
+         focus:border-navy focus:ring-1 focus:ring-navy 
+         text-base bg-white;
+}
+
+.label {
+  @apply block text-sm font-semibold text-gov-text mb-1;
+}
