@@ -28,10 +28,12 @@ const propertySchema = new mongoose.Schema(
     bankRef: { type: String, default: '' },
     section65bCert: { type: mongoose.Schema.Types.Mixed, default: null },
     section65bSignature: { type: String, default: '' },
+    ocrConfidence: { type: Number, default: 0 }, // OCR confidence score (0-1)
+    ocrText: { type: String, default: '' }, // Extracted OCR text (if any)
     status: {
       type: String,
-      enum: ['active', 'pending_transfer', 'transferred', 'disputed'],
-      default: 'active',
+      enum: ['pending_on_chain', 'active', 'creation_failed', 'pending_transfer', 'transferred', 'disputed'],
+      default: 'pending_on_chain',
     },
     createdBy: { type: String, default: '' }, // registrar email
   },

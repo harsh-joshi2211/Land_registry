@@ -14,6 +14,8 @@ export default function RegistrarDashboard() {
   const [selectedTransfer, setSelectedTransfer] = useState(null);
   const [encModal, setEncModal] = useState(null);
   const [bankRef, setBankRef] = useState('');
+  const [isLoading, setIsLoading] = useState(false); // Loading state for blockchain operations
+  const [loadingAction, setLoadingAction] = useState(''); // Track which action is loading
 
   useEffect(() => {
     if (tab === 'properties') fetchProperties();
@@ -39,6 +41,9 @@ export default function RegistrarDashboard() {
   };
 
   const handleApprove = async (id) => {
+    if (isLoading) return; // Prevent double-click
+    setIsLoading(true);
+    setLoadingAction('approve');
     try {
       await api.post(`/registrar/transfer/${id}/approve`);
       toast.success('Transfer approved & recorded on chain');
@@ -47,11 +52,18 @@ export default function RegistrarDashboard() {
       fetchProperties();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Approval failed');
+    } finally {
+      setIsLoading(false);
+      setLoadingAction('');
     }
   };
 
   const handleReject = async (id) => {
+    if (isLoading) return; // Prevent double-click
     const reason = prompt('Rejection reason:');
+    if (!reason) return; // User cancelled
+    setIsLoading(true);
+    setLoadingAction('reject');
     try {
       await api.post(`/registrar/transfer/${id}/reject`, { reason });
       toast.success('Transfer rejected');
@@ -59,11 +71,16 @@ export default function RegistrarDashboard() {
       fetchTransfers();
     } catch (err) {
       toast.error('Rejection failed');
+    } finally {
+      setIsLoading(false);
+      setLoadingAction('');
     }
   };
 
   const handleSetEncumbrance = async () => {
-    if (!encModal) return;
+    if (!encModal || isLoading) return;
+    setIsLoading(true);
+    setLoadingAction('encumbrance');
     try {
       await api.put(`/registrar/property/${encModal.parcelId}/encumbrance`, {
         encumbered: true,
@@ -75,10 +92,16 @@ export default function RegistrarDashboard() {
       fetchProperties();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed');
+    } finally {
+      setIsLoading(false);
+      setLoadingAction('');
     }
   };
 
   const handleClearEncumbrance = async (parcelId) => {
+    if (isLoading) return;
+    setIsLoading(true);
+    setLoadingAction(`clear-${parcelId}`);
     try {
       await api.put(`/registrar/property/${parcelId}/encumbrance`, {
         encumbered: false,
@@ -88,6 +111,9 @@ export default function RegistrarDashboard() {
       fetchProperties();
     } catch (err) {
       toast.error('Failed');
+    } finally {
+      setIsLoading(false);
+      setLoadingAction('');
     }
   };
 
@@ -177,7 +203,9 @@ export default function RegistrarDashboard() {
           transfer={selectedTransfer}
           onApprove={handleApprove}
           onReject={handleReject}
-          onClose={() => setSelectedTransfer(null)}
+          onClose={() => !isLoading && setSelectedTransfer(null)}
+          isLoading={isLoading}
+          loadingAction={loadingAction}
         />
       )}
 
@@ -197,8 +225,25 @@ export default function RegistrarDashboard() {
               />
             </div>
             <div className="flex gap-3">
-              <button onClick={handleSetEncumbrance} className="btn-primary flex-1">{t('save')}</button>
-              <button onClick={() => { setEncModal(null); setBankRef(''); }} className="btn-secondary flex-1">{t('cancel')}</button>
+              <button 
+                onClick={handleSetEncumbrance} 
+                className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading}
+              >
+                {isLoading && loadingAction === 'encumbrance' ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                    Processing...
+                  </span>
+                ) : t('save')}
+              </button>
+              <button 
+                onClick={() => { setEncModal(null); setBankRef(''); }} 
+                className="btn-secondary flex-1"
+                disabled={isLoading}
+              >
+                {t('cancel')}
+              </button>
             </div>
           </div>
         </div>

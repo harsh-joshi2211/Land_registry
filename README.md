@@ -17,6 +17,9 @@ A complete, production-ready demo implementing a government-grade land registry 
 - ✅ On-chain property creation, transfers with registrar approval
 - ✅ Off-chain document storage (IPFS/local) with hash anchoring
 - ✅ Section 65B certificate generation (Indian Evidence Act)
+- ✅ **Official Title Deed PDF** with government styling and embedded certificate
+- ✅ **OCR Processing** for uploaded document images (Tesseract)
+- ✅ **Transactional Safety** — PENDING_ON_CHAIN pattern prevents ghost records
 - ✅ Encumbrance management (bank liens)
 - ✅ Public property search with masked PII
 - ✅ Audit logs for all critical actions
@@ -34,6 +37,12 @@ A complete, production-ready demo implementing a government-grade land registry 
 - **Python** >= 3.9 ([Download](https://www.python.org/downloads/))
 - **MongoDB** (local or [Atlas free tier](https://www.mongodb.com/cloud/atlas))
 - **Git** ([Download](https://git-scm.com/))
+- **Tesseract OCR** (Optional, for document OCR feature)
+  - Windows: [Download installer](https://github.com/UB-Mannheim/tesseract/wiki)
+  - macOS: `brew install tesseract`
+  - Linux: `sudo apt install tesseract-ocr`
+  
+  > **Note:** OCR is optional. If Tesseract is not installed, the `/ocr` endpoint will gracefully skip OCR processing and the application will continue to work.
 
 ### 1. Clone & Setup
 
@@ -193,7 +202,19 @@ See `pitch.txt` for a step-by-step demo flow to present to stakeholders.
 5. Switch back to **Registrar** → approve transfer
 6. Blockchain updates, MongoDB reflects new owner
 7. Public search → view property history timeline
-8. Switch to **Super Admin** → view audit logs, create new registrar
+8. **Download Title Deed PDF** → `/public/title-deed/{parcelId}` (official certified copy)
+9. Switch to **Super Admin** → view audit logs, create new registrar
+
+---
+
+## 📋 Public API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/public/search?parcelId=ABC123` | GET | Search property by Parcel ID (PII masked) |
+| `/public/section65b/:parcelId` | GET | View Section 65B certificate |
+| `/public/title-deed/:parcelId` | GET | **Download official Title Deed PDF** with Section 65B cert |
+| `/public/history/:parcelId` | GET | Get property transfer history from blockchain |
 
 ---
 

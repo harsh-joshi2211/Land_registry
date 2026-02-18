@@ -3,19 +3,26 @@ import { useEffect, useRef } from 'react';
 
 /**
  * Modal for transfer approval/rejection. Accessible: traps focus, ESC closes.
+ * @param {Object} props
+ * @param {Object} props.transfer - Transfer data
+ * @param {Function} props.onApprove - Approve handler
+ * @param {Function} props.onReject - Reject handler
+ * @param {Function} props.onClose - Close handler
+ * @param {boolean} props.isLoading - Whether a blockchain operation is in progress
+ * @param {string} props.loadingAction - Which action is loading ('approve' | 'reject')
  */
-export default function TransferModal({ transfer, onApprove, onReject, onClose }) {
+export default function TransferModal({ transfer, onApprove, onReject, onClose, isLoading = false, loadingAction = '' }) {
   const { t } = useTranslation();
   const modalRef = useRef(null);
 
   useEffect(() => {
     const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isLoading) onClose();
     };
     document.addEventListener('keydown', handleKey);
     modalRef.current?.focus();
     return () => document.removeEventListener('keydown', handleKey);
-  }, [onClose]);
+  }, [onClose, isLoading]);
 
   if (!transfer) return null;
 
@@ -25,7 +32,7 @@ export default function TransferModal({ transfer, onApprove, onReject, onClose }
       role="dialog"
       aria-modal="true"
       aria-label="Transfer Request Details"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.target === e.currentTarget && !isLoading && onClose()}
     >
       <div
         ref={modalRef}
@@ -59,16 +66,44 @@ export default function TransferModal({ transfer, onApprove, onReject, onClose }
 
         {transfer.status === 'pending' && (
           <div className="flex gap-3">
-            <button onClick={() => onApprove(transfer._id)} className="btn-primary flex-1">
-              {t('approve')}
+            <button 
+              onClick={() => onApprove(transfer._id)} 
+              className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isLoading}
+            >
+              {isLoading && loadingAction === 'approve' ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                  Recording on chain...
+                </span>
+              ) : t('approve')}
             </button>
-            <button onClick={() => onReject(transfer._id)} className="btn-danger flex-1">
-              {t('reject')}
+            <button 
+              onClick={() => onReject(transfer._id)} 
+              className="btn-danger flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isLoading}
+            >
+              {isLoading && loadingAction === 'reject' ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                  Processing...
+                </span>
+              ) : t('reject')}
             </button>
           </div>
         )}
 
-        <button onClick={onClose} className="btn-secondary w-full mt-3">
+        <button 
+          onClick={onClose} 
+          className="btn-secondary w-full mt-3 disabled:opacity-50"
+          disabled={isLoading}
+        >
           {t('cancel')}
         </button>
       </div>

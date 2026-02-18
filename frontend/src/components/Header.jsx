@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
+import logo from '../assets/national-emblem.svg';
 
 /**
  * Header component — government-style top bar with nav, language toggle, role switch (dev).
@@ -49,16 +50,16 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-navy text-white shadow-lg" role="banner">
+    <header className="bg-white text-navy-900 shadow-soft sticky top-0 z-50 border-t-4 border-gold" role="banner">
       {/* Top bar */}
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3 hover:opacity-90" aria-label={t('appName')}>
-          <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-            <span className="text-navy font-bold text-lg">NLR</span>
+        <Link to="/" className="flex items-center gap-4 hover:opacity-90 group" aria-label={t('appName')}>
+          <div className="h-12 w-auto flex items-center justify-center">
+            <img src={logo} alt="National Emblem" className="h-full w-auto object-contain drop-shadow-sm" />
           </div>
           <div>
-            <h1 className="text-lg font-bold leading-tight">{t('appName')}</h1>
-            <p className="text-xs text-navy-100 opacity-80">{t('tagline')}</p>
+            <h1 className="text-2xl font-serif font-bold leading-tight text-navy-900 group-hover:text-navy-700 transition-colors">{t('appName')}</h1>
+            <p className="text-xs text-gold-600 font-medium tracking-wide uppercase">{t('tagline')}</p>
           </div>
         </Link>
 
@@ -66,7 +67,7 @@ export default function Header() {
           {/* Language toggle */}
           <button
             onClick={toggleLang}
-            className="text-sm px-3 py-1 border border-white/30 rounded hover:bg-white/10 transition-colors"
+            className="text-sm px-3 py-1 border border-navy-100 rounded text-navy-700 hover:bg-navy-50 transition-colors font-medium"
             aria-label={`${t('language')}: ${i18n.language === 'en' ? t('hindi') : t('english')}`}
           >
             {i18n.language === 'en' ? 'हिन्दी' : 'English'}
@@ -74,17 +75,17 @@ export default function Header() {
 
           {user && (
             <>
-              <span className="text-sm hidden sm:inline">
+              <span className="text-sm hidden sm:inline text-navy-700 font-medium">
                 {user.name} ({user.role})
               </span>
-              <button onClick={logout} className="btn-secondary text-sm !py-1 !px-3 !text-white !border-white/30">
+              <button onClick={logout} className="text-sm px-4 py-1.5 bg-navy-900 text-white rounded hover:bg-navy-800 transition-colors">
                 {t('logout')}
               </button>
             </>
           )}
 
           {!user && (
-            <Link to="/login" className="btn-secondary text-sm !py-1 !px-3 !text-white !border-white/30">
+            <Link to="/login" className="text-sm px-4 py-1.5 bg-navy-900 text-white rounded hover:bg-navy-800 transition-colors">
               {t('login')}
             </Link>
           )}
@@ -93,11 +94,11 @@ export default function Header() {
 
       {/* Navigation bar */}
       {user && (
-        <nav className="bg-navy-700" aria-label="Main navigation">
+        <nav className="bg-navy-900 text-white shadow-inner" aria-label="Main navigation">
           <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 overflow-x-auto">
             <Link
               to="/search"
-              className="px-4 py-2 text-sm hover:bg-white/10 rounded-t transition-colors whitespace-nowrap"
+              className="px-4 py-2 text-sm font-medium hover:bg-navy-800 hover:text-gold-100 transition-colors whitespace-nowrap border-b-2 border-transparent hover:border-gold-500"
             >
               {t('publicSearch')}
             </Link>
@@ -105,7 +106,7 @@ export default function Header() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="px-4 py-2 text-sm hover:bg-white/10 rounded-t transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-sm font-medium hover:bg-navy-800 hover:text-gold-100 transition-colors whitespace-nowrap border-b-2 border-transparent hover:border-gold-500"
               >
                 {item.label}
               </Link>
@@ -113,22 +114,22 @@ export default function Header() {
 
             {/* Dev-only role switch */}
             {isDev && (
-              <div className="relative ml-auto">
+              <div className="relative ml-auto my-1">
                 <button
                   onClick={() => setShowSwitch(!showSwitch)}
-                  className="px-3 py-2 text-xs bg-yellow-600 rounded hover:bg-yellow-700 transition-colors"
+                  className="px-3 py-1 text-xs bg-gold-600 text-white rounded hover:bg-gold-700 transition-colors font-bold uppercase tracking-wider"
                   aria-expanded={showSwitch}
                   aria-haspopup="true"
                 >
                   {t('switchRole')}
                 </button>
                 {showSwitch && (
-                  <div className="absolute right-0 mt-1 bg-white text-gray-800 rounded shadow-lg z-50 min-w-[160px]" role="menu">
+                  <div className="absolute right-0 mt-2 bg-white text-navy-900 rounded shadow-lg z-50 min-w-[160px] border border-gray-100 py-1" role="menu">
                     {['superadmin', 'registrar', 'citizen'].map((r) => (
                       <button
                         key={r}
                         onClick={() => handleSwitch(r)}
-                        className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm capitalize"
+                        className="block w-full text-left px-4 py-2 hover:bg-gov-bg text-sm capitalize font-medium"
                         role="menuitem"
                       >
                         {r}
